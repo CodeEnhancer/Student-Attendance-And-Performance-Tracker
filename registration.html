@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Register - Student Attendance and Performance Tracker</title>
+    <link rel="icon" href="https://thumbs.dreamstime.com/b/green-tick-checkmark-vector-icon-checkbox-marker-symbol-119319891.jpg">
+
+    <style>
+        body {
+            background-color: rgb(183, 227, 247);
+            font-family: Arial, sans-serif;
+        }
+
+        .header {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .main-section {
+            margin-top: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 80px;
+        }
+
+        .box {
+            display: flex;
+            flex-direction: column;
+            width: 260px;
+            gap: 10px;
+        }
+
+        .box input,
+        .box select,
+        .box button {
+            padding: 10px;
+            width: 100%;
+            font-size: 14px;
+            border-radius: 5px;
+            border: 1px solid #aaa;
+        }
+
+        .box label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        button {
+            background-color:rgb(183, 227, 247);
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <img src="https://static.vecteezy.com/system/resources/previews/033/294/018/non_2x/fill-green-tick-mark-approved-check-mark-icon-symbols-symbol-for-website-computer-and-mobile-isolated-green-tick-verified-badge-icon-social-media-official-account-tick-symbol-vector.jpg" width="30" height="30">
+        <h2>Register New User<br>Attendance & Performance Portal</h2>
+    </div>
+
+    <div class="main-section">
+
+        <form class="box" onsubmit="registerUser(event)">
+            
+            <label>Select Role:</label>
+            <select id="role" required>
+                <option value="">--choose Role--</option>
+                <option value="admin">Admin</option>
+                <option value="teacher">Teacher</option>
+                <option value="student">Student</option>
+            </select>
+
+            <label>Create Username:</label>
+            <input type="text" id="user" placeholder="Enter Username" required>
+
+            <label>Create Password:</label>
+            <input type="password" id="pass" placeholder="Enter Password" required>
+
+            <label>Confirm Password:</label>
+            <input type="password" id="cpass" placeholder="Confirm Password" required>
+
+            <button type="submit"><b>Register</b></button>
+
+            <div style="text-align:center; margin-top:10px;">
+                <a href="login.html">Back to Login</a>
+            </div>
+        </form>
+
+        <img src="img1.png" width="450" height="450">
+
+    </div>
+
+<script>
+function registerUser(event) {
+    event.preventDefault();
+
+    let role = document.getElementById("role").value.trim();
+    let user = document.getElementById("user").value.trim();
+    let pass = document.getElementById("pass").value.trim();
+    let cpass = document.getElementById("cpass").value.trim();
+
+    if (pass !== cpass) {
+        alert("Passwords do not match!");
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    let exists = users.find(u => u.username === user);
+
+    if (exists) {
+        alert("Username already exists!");
+        return;
+    }
+
+    users.push({ username: user, password: pass, role: role });
+
+    localStorage.setItem("users", JSON.stringify(users));
+
+     if (role === "student") {
+        let studentList = JSON.parse(localStorage.getItem("studentsList")) || [];
+        studentList.push(user);
+        localStorage.setItem("students", JSON.stringify(studentList));
+    }
+
+    alert("Registration Successful! Please Login.");
+      // Redirect to login page
+    location.href = "login.html";
+}
+</script>
+</body>
+</html>

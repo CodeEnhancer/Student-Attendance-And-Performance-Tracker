@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard</title>
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/1061/1061431.png">
+    <style>
+        * { 
+          margin:0;
+          padding:0;
+          box-sizing:border-box; 
+          font-family:Arial, Helvetica, sans-serif;
+        }
+        body { 
+        background: #ffe6cc; 
+        padding: 20px;
+       }
+      .dashboard {
+         max-width: 1000px; 
+          margin: auto; 
+      }
+      h1 { 
+        text-align: center;
+        margin-top: 20px; 
+        color:#ff5733; 
+      }
+      h2 { 
+        text-align:center; 
+        margin-bottom: 30px;
+      }
+      #logoutBtn {
+        float:right; 
+        padding: 10px 20px; 
+        background:#ff5733; 
+        color:white; 
+        border:none; 
+        border-radius:8px; 
+        cursor:pointer; 
+      }
+      .card-container { 
+        display:grid; 
+        grid-template-columns:1fr 1fr;
+        gap:20px;
+        margin-top:50px; 
+      }
+      .card { 
+        background:white; 
+        padding:15px; 
+        border-radius:10px; 
+        box-shadow:0 5px 15px rgba(0,0,0,0.1); 
+        display:flex; 
+        align-items:center; 
+        justify-content:space-between;
+        width: 70%;   
+    margin: auto;
+      }
+      .card img {
+        width:50px; 
+        height:50px; 
+      }
+      .card div { 
+        display:flex; 
+        flex-direction:column; 
+      }
+      .card button, .card a { 
+        margin-top:5px; 
+        padding:5px 10px; 
+        border:none; 
+        border-radius:5px; 
+        cursor:pointer; 
+        text-decoration:none; 
+        text-align:center; 
+      }
+      .viewBtn { 
+        background: #007bff;
+         color:white; 
+      }
+      a.downloadLink {
+         color:#007bff;
+       }
+      .analyticsSection {
+            margin-top: 40px;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        .ringBox {
+            background: white;
+            width: 150px;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .ring {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: auto;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            background: conic-gradient(#4CAF50 var(--val), #ddd 0deg);
+        }
+    </style>
+</head>
+
+<body>
+
+    <button id="logoutBtn">Logout</button>
+    <div class="dashboard">
+        <h1>Student Dashboard</h1>
+        <h2 id="welcomeText"></h2>
+         <p style="text-align:center; color:#555; margin-top:5px; font-size:14px;">
+        Login as a student with your username and password to view your analytics.
+    </p>
+
+        <div class="card-container">
+            <div class="card">
+                <img src="https://cdn-icons-png.flaticon.com/512/190/190411.png" alt="attendance">
+                <div>
+                    <strong>Attendance</strong>
+                    <span id="attendancePerc">Attendance: 0%</span>
+                </div>
+            </div>
+            <div class="card">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLmsnEuGR7RQGPJIBnVrjrPot-zISroZl3NQ&s" alt="marks">
+                <div>
+                    <strong>Marks</strong>
+                    <span id="totalMarks">Total Marks: 0/500</span>
+                </div>
+            </div>
+            <div class="card">
+                <img src="https://cdn-icons-png.freepik.com/512/9341/9341803.png" alt="report">
+                <div>
+                    <strong>Report Card</strong>
+                    <a href="#" id="downloadReport" class="downloadLink">Download</a>
+                </div>
+            </div>
+            <div class="card">
+                <img src="https://cdn-icons-png.freepik.com/256/6713/6713069.png" alt="analytics">
+                <div>
+                    <strong>Analytics</strong>
+                    <button class="viewBtn">View</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="analyticsSection" id="analyticsBox" style="display:none;">
+            <div class="ringBox">
+                <div id="attRing" class="ring" style="--val:0deg">0%</div>
+                Attendance
+            </div>
+
+            <div class="ringBox">
+                <div id="markRing" class="ring" style="--val:0deg">0%</div>
+                Marks
+            </div>
+        </div>
+
+    </div>
+<script>
+studentName = localStorage.getItem("loggedStudent");
+
+if (!studentName) {
+  alert("Please login to access the student dashboard.");
+  window.location.href = "login.html"; 
+} else {
+  document.getElementById("welcomeText").textContent = "Welcome, " + studentName;
+}
+
+let attendanceData = JSON.parse(localStorage.getItem("attendanceData")) || {};
+let marksData = JSON.parse(localStorage.getItem("marksData")) || {};
+let subjects = ["VLSI","IOT","JAVA","SQL","Digital Electronics"];
+
+function hasAttendance(name){
+  return Object.values(attendanceData).some(record => record && record[name]);
+}
+
+function hasMarks(name){
+  return marksData[name] && subjects.some(sub => marksData[name][sub] !== undefined);
+}
+
+// -------- Attendance Display --------
+if(!hasAttendance(studentName)){
+    document.getElementById("attendancePerc").textContent = "Attendance: Not marked yet";
+    document.getElementById("attRing").textContent = "Not marked";
+    document.getElementById("attRing").style.setProperty("--val","0deg");
+} 
+else {
+    let dates = Object.keys(attendanceData);
+    let present = 0;
+    dates.forEach(d => { if(attendanceData[d][studentName] === "Present") present++; });
+
+    let attPercent = ((present/dates.length)*100).toFixed(1);
+
+    document.getElementById("attendancePerc").textContent = "Attendance: " + attPercent + "%";
+    document.getElementById("attRing").textContent = attPercent + "%";
+    document.getElementById("attRing").style.setProperty("--val", attPercent * 3.6 + "deg");
+}
+
+// -------- Marks Display --------
+if(!hasMarks(studentName)){
+    document.getElementById("totalMarks").textContent = "Total Marks: Not entered yet";
+    document.getElementById("markRing").textContent = "Not entered";
+    document.getElementById("markRing").style.setProperty("--val","0deg");
+}
+else {
+    let total = 0;
+    subjects.forEach(sub => total += marksData[studentName][sub] || 0);
+
+    let max = subjects.length * 100;
+    let percent = ((total/max) * 100).toFixed(1);
+
+    document.getElementById("totalMarks").textContent = "Total Marks: " + total + "/" + max;
+    document.getElementById("markRing").textContent = percent + "%";
+    document.getElementById("markRing").style.setProperty("--val", percent * 3.6 + "deg");
+}
+
+// -------- REPORT CARD DOWNLOAD --------
+document.getElementById("downloadReport").onclick = function(){
+
+    let text = "Report Card for " + studentName + "\n\n";
+
+    // Attendance
+    if(!hasAttendance(studentName)){
+        text += "Attendance: Not marked yet\n";
+    } else {
+        let dates = Object.keys(attendanceData);
+        let present = dates.filter(d => attendanceData[d][studentName] === "Present").length;
+        let attPercent = ((present/dates.length)*100).toFixed(1);
+        text += "Attendance: " + attPercent + "%\n";
+    }
+
+    // Marks
+    if(!hasMarks(studentName)){
+        text += "Marks: Not entered yet\n";
+    } else {
+        let total = 0;
+        subjects.forEach(sub => total += marksData[studentName][sub] || 0);
+        let max = subjects.length * 100;
+        let percent = ((total/max)*100).toFixed(2);
+
+        subjects.forEach(sub => {
+            text += sub + ": " + (marksData[studentName][sub] || 0) + "\n";
+        });
+        text += "Total: " + total + "\nPercentage: " + percent + "%";
+    }
+
+    let file = new Blob([text], {type:"text/plain"});
+    let link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = studentName + "_ReportCard.txt";
+    link.click();
+};
+// ---------- SHOW ANALYTICS WHEN VIEW BUTTON CLICKED ----------
+document.querySelector(".viewBtn").addEventListener("click", function () {
+    document.getElementById("analyticsBox").style.display = "flex";
+});
+
+document.getElementById("logoutBtn").addEventListener("click", function () {
+    localStorage.removeItem("loggedStudent");   // remove login
+    window.location.href = "login.html";        // go back to login page
+});
+
+</script>
+</body>
+</html>

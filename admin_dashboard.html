@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" href="https://i.pinimg.com/474x/de/99/f5/de99f59cb3bcd5a35439084666dbddc8.jpg">
+<title>Admin Dashboard</title>
+<style>
+*{
+ margin:0;
+ padding:0;
+ box-sizing:border-box;
+ font-family:Arial, Helvetica, sans-serif;
+}
+body{
+    background:#e6f7ff;
+    padding:20px;
+}
+h1{
+    text-align:center;
+    color:#0077b6;
+    margin-bottom:30px;
+}
+.dashboard {
+    max-width: 1000px; 
+    margin: auto; 
+}
+.card-container{
+    display:flex;
+    flex-wrap:wrap;
+    gap:30px;
+    justify-content:center;
+    margin-top:90px;
+}
+.card{
+    width:280px;
+    padding:15px;
+    text-align:center;
+    background:white;
+    border-radius:10px;
+    cursor:pointer;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+    transition:0.3s;
+}
+.card img{
+    width:50px;
+    height:50px;
+    margin-bottom:10px;
+}
+.card:hover{
+    transform:scale(1.05);
+}
+.section{
+    display:none;
+    background:white;
+    margin-top:20px;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+.section h2{
+    margin-bottom:15px;
+}
+#logoutBtn{
+    float:right;
+    padding:6px 12px;
+    background:crimson;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    margin-bottom:10px;
+}
+.presentBtn{
+    background:green;
+    color:white;
+    margin:3px;
+    padding:5px 10px;
+    border-radius:5px;
+    cursor:pointer;
+}
+.absentBtn{
+    background:red;
+    color:white;
+    margin:3px;
+    padding:5px 10px;
+    border-radius:5px;
+    cursor:pointer;
+}
+.studentCard{
+    width:160px;
+    padding:10px;
+    border:1px solid #ddd;
+    border-radius:5px;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    margin-bottom:10px;
+}
+input[type=number]{
+    width:60px;
+    margin-left:10px;
+}
+.analyticsBox{
+    display:flex;
+    gap:50px;
+    margin-top:20px;
+    justify-content:center;
+}
+.ring{
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    border:10px solid #ddd;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+}
+.flex-wrap-container{
+    display:flex;
+    flex-wrap:wrap;
+    gap:15px;
+}
+</style>
+</head>
+<body>
+
+<button id="logoutBtn">Logout</button>
+<div class="dashboard">
+<h1 style="color: lightcoral;">Admin Dashboard</h1>
+<h1 id="welcomeText">Welcome, Admin</h1>
+
+<div class="card-container">
+    <div class="card" id="studentCard">
+        <img src="https://cdn-icons-png.flaticon.com/512/1946/1946429.png">
+        <p>Students List</p>
+    </div>
+    <div class="card" id="attendanceCard">
+        <img src="https://cdn-icons-png.flaticon.com/512/190/190411.png">
+        <p>Attendance</p>
+    </div>
+    <div class="card" id="marksCard">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLmsnEuGR7RQGPJIBnVrjrPot-zISroZl3NQ&s">
+        <p>Marks Entry</p>
+    </div>
+    <div class="card" id="reportCard">
+        <img src="https://cdn-icons-png.freepik.com/512/9341/9341803.png">
+        <p>Report Card</p>
+    </div>
+    <div class="card" id="analyticsCard">
+        <img src="https://cdn-icons-png.freepik.com/256/6713/6713069.png">
+        <p>Analytics</p>
+    </div>
+    <div class="card" id="infoCard">
+        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+        <p>Total Students & Subjects</p>
+    </div>
+</div>
+
+<!-- Sections -->
+<div id="attendanceSection" class="section">
+    <h2>Attendance</h2>
+    <label for="attDate">Select Date:</label>
+    <input type="date" id="attDate">
+    <div class="flex-wrap-container" id="attendanceContainer"></div>
+</div>
+
+<div id="marksSection" class="section">
+    <h2>Marks Entry</h2>
+    <div class="flex-wrap-container" id="marksContainer"></div>
+    <div id="subjectContainer" style="margin-top:15px;"></div>
+</div>
+
+<div id="reportSection" class="section">
+    <h2>Report Cards</h2>
+    <div class="flex-wrap-container" id="reportContainer"></div>
+    <div id="reportResult" style="margin-top:10px;"></div>
+</div>
+
+<div id="analyticsSection" class="section">
+    <h2>Analytics Overview</h2>
+
+    <div class="analyticsBox">
+
+        <div style="text-align:center;">
+            <div class="ring" id="attRing">0%</div>
+            <p style="margin-top:10px; font-weight:bold;">Overall Attendance</p>
+            <p style="font-size:14px; color:gray;">Average attendance of all students</p>
+        </div>
+
+        <div style="text-align:center;">
+            <div class="ring" id="markRing">0%</div>
+            <p style="margin-top:10px; font-weight:bold;">Overall Marks %</p>
+            <p style="font-size:14px; color:gray;">Based on all subjects of all students</p>
+        </div>
+
+    </div>
+</div>
+
+<div id="infoSection" class="section">
+    <h2>Total Info</h2>
+    <p id="totalStudents">Total Students: 0</p>
+    <p id="totalSubjects">Total Subjects: 5</p>
+</div>
+<div id="studentSection" class="section">
+    <h2>Students List</h2>
+
+    <!-- Add Student Box -->
+    <div style="margin-bottom: 15px;">
+        <input type="text" id="newStudent" placeholder="Enter student name">
+        <button onclick="addStudent()">Add</button>
+    </div>
+
+    <!-- Remove Student Box -->
+    <div style="margin-bottom: 15px;">
+        <input type="text" id="removeStudentName" placeholder="Enter name to remove">
+        <button onclick="removeStudent()">Remove</button>
+    </div>
+
+    <div class="flex-wrap-container" id="studentList"></div>
+</div>
+</div>
+<script>
+let admin = localStorage.getItem("loggedAdmin");
+if(!admin){
+    alert("Please login as admin first!");
+    window.location.href = "login.html";
+}else{
+    document.getElementById("welcomeText").textContent = "Welcome, " + admin;
+}
+let students = JSON.parse(localStorage.getItem("studentsList")) || ["Meenakshi","Harshitha","Anitha"];
+let attendanceData = JSON.parse(localStorage.getItem("attendanceData")) || {};
+let marksData = JSON.parse(localStorage.getItem("marksData")) || {};
+let subjects = ["VLSI","IOT","JAVA","SQL","Digital Electronics"];
+
+// Logout
+document.getElementById("logoutBtn").onclick = function(){ 
+    localStorage.removeItem("loggedAdmin"); 
+    location.href="login.html"; 
+};
+
+// Show section
+function showSection(sec){
+    ["studentSection","attendanceSection","marksSection","reportSection","analyticsSection","infoSection"].forEach(s=>document.getElementById(s).style.display="none");
+    document.getElementById(sec).style.display="block";
+}
+
+// Students List
+document.getElementById("studentCard").onclick = function(){
+    showSection("studentSection");
+    let div=document.getElementById("studentList"); div.innerHTML="";
+    students.forEach(s=>{
+        let card=document.createElement("div"); card.className="studentCard"; card.textContent=s;
+        div.appendChild(card);
+    });
+};
+
+// Attendance
+document.getElementById("attendanceCard").onclick = function(){ showSection("attendanceSection"); };
+document.getElementById("attDate").onchange = function () {
+    let date = this.value;
+    let container = document.getElementById("attendanceContainer");
+    container.innerHTML = "";
+
+    if (!date) {
+        return;
+    }
+    if (!attendanceData[date]) {
+        attendanceData[date] = {};
+        for (let s of students) attendanceData[date][s] = "Not marked";
+    }
+
+    for (let s of students) {
+        let card = document.createElement("div");
+        card.className = "card";
+
+        // Student Name
+        let nameEl = document.createElement("p");
+        nameEl.textContent = s;
+        card.appendChild(nameEl);
+
+        // Attendance status
+        let statusEl = document.createElement("p");
+        statusEl.id = s + "-status";
+        statusEl.textContent = attendanceData[date][s];
+        card.appendChild(statusEl);
+
+        // Present button
+        let presentBtn = document.createElement("button");
+        presentBtn.className = "presentBtn";
+        presentBtn.textContent = "Present";
+        presentBtn.onclick = function () {
+            attendanceData[date][s] = "Present";
+            localStorage.setItem("attendanceData", JSON.stringify(attendanceData));
+            statusEl.textContent = "Present";
+            percEl.textContent = "Attendance: " + calculatePercentage(s) + "%";
+        };
+        card.appendChild(presentBtn);
+
+        // Absent button
+        let absentBtn = document.createElement("button");
+        absentBtn.className = "absentBtn";
+        absentBtn.textContent = "Absent";
+        absentBtn.onclick = function () {
+            attendanceData[date][s] = "Absent";
+            localStorage.setItem("attendanceData", JSON.stringify(attendanceData));
+            statusEl.textContent = "Absent";
+            percEl.textContent = "Attendance: " + calculatePercentage(s) + "%";
+        };
+        card.appendChild(absentBtn);
+
+        // Attendance percentage
+        let percEl = document.createElement("p");
+        percEl.id = s + "-perc";
+        percEl.textContent = "Attendance: " + calculatePercentage(s) + "%";
+        card.appendChild(percEl);
+
+        container.appendChild(card);
+    }
+};
+
+// Marks
+document.getElementById("marksCard").onclick=function(){ showSection("marksSection"); showStudentsForMarks(); };
+function showStudentsForMarks(){
+    let box=document.getElementById("marksContainer"); box.innerHTML="";
+    students.forEach(s=>{
+        let card=document.createElement("div"); card.className="studentCard"; card.textContent=s;
+        card.onclick=function(){ showSubjects(s); };
+        box.appendChild(card);
+    });
+}
+function showSubjects(s) {
+    let box = document.getElementById("subjectContainer");
+    box.innerHTML = "";
+
+    let title = document.createElement("h3");
+    title.textContent = "Enter marks for " + s;
+    box.appendChild(title);
+
+    let inputs = {};
+
+    subjects.forEach(function (sub) {
+        let row = document.createElement("div");
+        row.style.marginBottom = "5px";
+
+        let label = document.createElement("span");
+        label.textContent = sub;
+        label.style.display = "inline-block";
+        label.style.width = "150px";
+
+        let input = document.createElement("input");
+        input.type = "number";
+        input.min = 0;
+        input.max = 100;
+
+        if (marksData[s] && marksData[s][sub] !== undefined) {
+            input.value = marksData[s][sub];
+        }
+
+        inputs[sub] = input;
+
+        row.appendChild(label);
+        row.appendChild(input);
+
+        box.appendChild(row);
+    });
+
+    let saveBtn = document.createElement("button");
+    saveBtn.textContent = "Save Marks";
+    saveBtn.style.marginTop = "10px";
+    saveBtn.style.background = "green";
+    saveBtn.style.color = "white";
+    saveBtn.style.padding = "5px 10px";
+    saveBtn.style.borderRadius = "5px";
+
+    saveBtn.onclick = function () {
+        if (!marksData[s]) marksData[s] = {};
+
+        subjects.forEach(function (sub) {
+            let val = parseInt(inputs[sub].value);
+            if (!isNaN(val)) {
+                marksData[s][sub] = val;
+            }
+        });
+
+        localStorage.setItem("marksData", JSON.stringify(marksData));
+        alert("Marks saved for " + s);
+        showTotal(s);
+    };
+
+    box.appendChild(saveBtn);
+
+    let totalP = document.createElement("p");
+    totalP.id = "total_" + s;
+    totalP.style.marginTop = "10px";
+    box.appendChild(totalP);
+
+    showTotal(s);
+}
+
+
+// Report Cards
+document.getElementById("reportCard").onclick=function(){
+    showSection("reportSection"); 
+    let box=document.getElementById("reportContainer"); box.innerHTML="";
+    students.forEach(s=>{
+        let card=document.createElement("div"); card.className="studentCard"; card.textContent=s;
+        card.onclick=function(){
+            let result=document.getElementById("reportResult"); result.innerHTML="";
+            let btn=document.createElement("button"); btn.textContent="Download Report"; 
+            btn.onclick=function(){
+                let text="Report for "+s+"\n\n";
+                subjects.forEach(sub=>{ let m=(marksData[s]&&marksData[s][sub])||0; text+=sub+": "+m+"\n"; });
+                let total=subjects.reduce((acc,sub)=>acc+((marksData[s]&&marksData[s][sub])||0),0);
+                text+="Total: "+total+" | Percentage: "+((total/(subjects.length*100))*100).toFixed(2)+"%";
+                let file=new Blob([text],{type:"text/plain"});
+                let link=document.createElement("a"); link.href=URL.createObjectURL(file); link.download=s+"_ReportCard.txt"; link.click();
+            };
+            result.appendChild(btn);
+        };
+        box.appendChild(card);
+    });
+};
+
+// Analytics
+document.getElementById("analyticsCard").onclick=function(){
+    showSection("analyticsSection");
+
+    let totalPerc = 0;
+    let totalMarks = 0;
+    let maxMarks = students.length * subjects.length * 100;
+
+    students.forEach(s => {
+        totalPerc += parseFloat(calculatePercentage(s));
+
+        subjects.forEach(sub => {
+            if (marksData[s] && marksData[s][sub] !== undefined) {
+                totalMarks += marksData[s][sub];
+            }
+        });
+    });
+
+    let avgAttendance = students.length ? (totalPerc / students.length).toFixed(1) : 0;
+    let marksPercent = students.length ? ((totalMarks / maxMarks) * 100).toFixed(1) : 0;
+
+    document.getElementById("attRing").textContent = avgAttendance + "%";
+    document.getElementById("markRing").textContent = marksPercent + "%";
+};
+// Info
+document.getElementById("infoCard").onclick=function(){
+    showSection("infoSection");
+    document.getElementById("totalStudents").textContent="Total Students: "+students.length;
+    document.getElementById("totalSubjects").textContent="Total Subjects: "+subjects.length;
+};
+function addStudent() {
+    let name = document.getElementById("newStudent").value.trim();
+    if(name === "") { alert("Enter a valid name!"); return; }
+
+    if(students.includes(name)) {
+        alert("Student already exists!");
+        return;
+    }
+
+    students.push(name);
+    localStorage.setItem("studentsList", JSON.stringify(students));
+
+    alert(name + " added successfully!");
+    document.getElementById("newStudent").value = "";
+    document.getElementById("studentCard").click(); // refresh UI
+}
+
+function removeStudent() {
+    let name = document.getElementById("removeStudentName").value.trim();
+    if(name === "") { 
+        alert("Enter a valid name!"); 
+        return; 
+    }
+
+    if(!students.includes(name)) {
+        alert("Student not found!");
+        return;
+    }
+
+    // Remove from array
+    students = students.filter(s => s !== name);
+    localStorage.setItem("studentsList", JSON.stringify(students));
+
+    // Remove from attendance
+    Object.keys(attendanceData).forEach(date => {
+        delete attendanceData[date][name];
+    });
+    localStorage.setItem("attendanceData", JSON.stringify(attendanceData));
+
+    // Remove from marks
+    delete marksData[name];
+    localStorage.setItem("marksData", JSON.stringify(marksData));
+
+    alert(name + " removed successfully!");
+    document.getElementById("removeStudentName").value = "";
+    document.getElementById("studentCard").click();
+}
+function calculatePercentage(student) {
+    let totalDays = 0;
+    let presentDays = 0;
+
+    for (let date in attendanceData) {
+        if (attendanceData[date][student]) {
+            totalDays++;
+            if (attendanceData[date][student] === "Present") {
+                presentDays++;
+            }
+        }
+    }
+
+    if (totalDays === 0) return 0;
+
+    return ((presentDays / totalDays) * 100).toFixed(1);
+}
+
+</script>
+</body>
+</html>

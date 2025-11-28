@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <title>Teacher Dashboard</title>
+   <link rel="icon" href="https://i.pinimg.com/564x/e6/2a/38/e62a38732babbd369477b686f13c5344.jpg">
+
+   <style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family:Arial, Helvetica, sans-serif;
+    }
+    body {
+    background:peachpuff;
+    padding: 20px;
+    }
+
+    .dashboard {
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    h1 {
+        text-align: center;
+        margin-top: 20px;
+        color:rgb(236, 79, 23);
+        text-shadow:2px 2px 2px navy;
+    }
+
+    .class-container{
+        display:flex;
+        justify-content:center;
+        gap:30px;
+        margin-top:150px;
+        flex-wrap:wrap;
+    }
+
+    .card{
+        width:300px;
+        padding:20px;
+        background-color: white;
+        border-radius:10px;
+        text-align:center;
+        cursor:pointer;
+        box-shadow: 0px 5px 15px rgba(0,0,0,0.15);
+        transition:0.3s;
+    }
+
+    .card:hover{
+        transform: scale(1.05);
+    }
+
+    .card img{
+         width:80px;
+         height:80px;
+         object-fit:contain;
+    }
+    
+    .card p{
+        margin-top:10px;
+        font-size:15px;
+        font-weight:bold;
+    }
+
+    .section {
+        background: white;
+        margin-top: 30px;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        display: none;
+    }
+
+    .section h2 {
+        margin-bottom: 15px;
+    }
+
+    #logoutBtn {
+    float: right;
+    padding: 6px 12px;
+    background: crimson;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 10px;
+    }
+
+    .presentBtn{
+        background-color: rgb(76, 223, 76);
+        color:white;
+        margin:3px;
+        padding:5px 10px;
+        border-radius:5px;
+        cursor:pointer;
+    }
+    .absentBtn{
+        background-color: rgb(214, 72, 72);
+        color:white;
+        margin:3px;
+        padding:5px 10px;
+        border-radius:5px;
+        cursor:pointer;
+    }
+    #reportContainer {
+        display: flex;
+        flex-wrap: wrap; 
+    }
+
+   </style>
+</head>
+<body>
+    <button id="logoutBtn" onclick="logout()">Logout</button>
+    <div class="dashboard">
+        <h1 style="color:chocolate">Teacher Dashboard</h1>
+        <h1 id="welcomeText">Welcome,Teacher</h1>
+        <div class="class-container">
+        <div class="card" id="attendanceCard">
+            <img src="https://t4.ftcdn.net/jpg/05/19/94/25/360_F_519942584_LxJjuROKnVngbmLUCXL4LzSXYjufWe78.jpg" alt="attandance icon ">
+            <p>Attandance</p>
+        </div>
+
+        <div class="card" id="marksEntry">
+            <img src="https://thumbs.dreamstime.com/b/grades-exam-education-modern-concepts-flat-design-premium-quality-vector-illustration-concept-symbol-263274111.jpg" alt="grades icon">
+            <p>Marks Entry</p>
+        </div>
+
+        <div class="card" id="reportCard">
+            <img src="https://cdn-icons-png.freepik.com/512/16816/16816117.png" alt="report card">
+            <p>Report Card</p>
+        </div>
+        </div>
+
+        <div id="attendanceSection" class="section">
+            <h2>Attendance</h2>
+            <label for="atDate">Select Date:</label>
+            <input type="date" id="atDate">
+            <div class="class-container" id="attendanceContainer" style="margin-top:20px";></div>
+        </div>
+
+        <div id="markSection" class="section">
+            <h2>Marks Entry</h2>
+            <div id="studentContainer" class="class-container"></div>
+            <div id="subjectContainer" style="margin-top:20px;"></div>
+        </div>
+
+        <div id="reportSection" class="section">
+            <h2>Report Card</h2>
+            <div id="reportContainer"></div>
+              <div id="reportResult"></div> 
+        </div>
+    </div>
+<script>
+let teacher = localStorage.getItem("teacherName");
+if(!teacher){
+    alert("Please login as a teacher first!");
+    window.location.href = "login.html";
+}else{
+    document.getElementById("welcomeText").textContent = "Welcome, " + teacher;
+}
+document.getElementById("logoutBtn").onclick = function () {
+    localStorage.removeItem("teacherName");
+    location.href = "login.html";
+};
+function showSection(section) {
+    document.getElementById("attendanceSection").style.display = "none";
+   document.getElementById("markSection").style.display = "none";
+    document.getElementById("reportSection").style.display = "none";
+
+    document.getElementById(section).style.display = "block";
+}
+document.getElementById("attendanceCard").onclick = function () {
+    showSection("attendanceSection");
+};
+
+document.getElementById("marksEntry").onclick = function () {
+    showSection("markSection");
+    showStudentsForMarks();
+};
+
+document.getElementById("reportCard").onclick = function () {
+    showSection("reportSection");
+    showStudentsForReport();
+};
+let defaultStudents = ["Meenakshi","Harshitha","Anitha","Likhitha","Srikala","Meera","Ravi","Shaym"];
+
+let students = JSON.parse(localStorage.getItem("studentsList"));
+if (students == null || students.length == 0) {
+    students = defaultStudents;
+    localStorage.setItem("studentsList", JSON.stringify(defaultStudents));
+}
+
+let attendanceData = JSON.parse(localStorage.getItem("attendanceData")) || {};
+let marksData = JSON.parse(localStorage.getItem("marksData")) || {};
+
+let subjects = ["VLSI","IOT","JAVA","SQL","Digital Electronics"];
+
+function calculatePercentage(studentName) {
+    let dates = Object.keys(attendanceData);
+    let totalDays = dates.length;
+
+    if (totalDays === 0) return 0;
+
+    let present = 0;
+
+    for (let i = 0; i < dates.length; i++) {
+        let date = dates[i];
+        if (attendanceData[date][studentName] === "Present") {
+            present++;
+        }
+    }
+
+    return ((present / totalDays) * 100).toFixed(1);
+}
+
+document.getElementById("atDate").onchange = function () {
+    showAttendance();
+};
+function showAttendance() {
+    let date = document.getElementById("atDate").value;
+    let box = document.getElementById("attendanceContainer");
+    box.innerHTML = "";
+
+    if (date === "") return;
+
+    // Ensure date object exists
+    if (!attendanceData[date]) {
+        attendanceData[date] = {};
+    }
+
+    // Ensure every student has a default value
+    for (let s of students) {
+        if (attendanceData[date][s] === undefined) {
+            attendanceData[date][s] = "Not marked";
+        }
+    }
+
+    for (let s of students) {
+        let card = document.createElement("div");
+        card.className = "card";
+
+        let status = attendanceData[date][s]; // This will always be defined now
+
+        card.innerHTML =
+            "<p>" + s + "</p>" +
+            "<p id='" + s + "-status'>" + status + "</p>" +
+            "<button class='presentBtn'>Present</button>" +
+            "<button class='absentBtn'>Absent</button>" +
+            "<p id='" + s + "-perc'>Attendance: " + calculatePercentage(s) + "%</p>";
+
+        card.getElementsByClassName("presentBtn")[0].onclick = function () {
+            attendanceData[date][s] = "Present";
+            localStorage.setItem("attendanceData", JSON.stringify(attendanceData));
+            document.getElementById(s + "-status").textContent = "Present";
+            document.getElementById(s + "-perc").textContent =
+                "Attendance: " + calculatePercentage(s) + "%";
+        };
+        card.getElementsByClassName("absentBtn")[0].onclick = function () {
+            attendanceData[date][s] = "Absent";
+            localStorage.setItem("attendanceData", JSON.stringify(attendanceData));
+            document.getElementById(s + "-status").textContent = "Absent";
+            document.getElementById(s + "-perc").textContent =
+                "Attendance: " + calculatePercentage(s) + "%";
+        };
+
+        box.appendChild(card);
+    }
+    localStorage.setItem("attendanceData", JSON.stringify(attendanceData));
+}
+
+function showStudentsForMarks() {
+    let box = document.getElementById("studentContainer");
+    box.innerHTML = "";
+
+    for (let s of students) {
+        let card = document.createElement("div");
+        card.className = "card";
+        card.textContent = s;
+
+        card.onclick = function () {
+            showSubjectsForStudent(s);
+        };
+
+        box.appendChild(card);
+    }
+}
+function showSubjectsForStudent(student) {
+    let box = document.getElementById("subjectContainer");
+    box.innerHTML = "";
+
+    let title = document.createElement("h3");
+    title.textContent = "Enter marks for " + student;
+    box.appendChild(title);
+
+    let inputs = {};
+
+    subjects.forEach(function (sub) {
+        let row = document.createElement("div");
+        row.style.marginBottom = "5px";
+
+        let label = document.createElement("span");
+        label.textContent = sub;
+        label.style.display = "inline-block";
+        label.style.width = "150px";
+
+        let input = document.createElement("input");
+        input.type = "number";
+        input.min = 0;
+        input.max = 100;
+
+        if (marksData[student] && marksData[student][sub] !== "Not Marked") {
+            input.value = marksData[student][sub];
+        }
+
+        inputs[sub] = input;
+
+        row.appendChild(label);
+        row.appendChild(input);
+
+        box.appendChild(row);
+    });
+     let saveBtn = document.createElement("button");
+    saveBtn.textContent = "Save Marks";
+    saveBtn.style.marginTop = "10px";
+    saveBtn.style.background = "green";
+    saveBtn.style.color = "white";
+    saveBtn.style.padding = "5px 10px";
+    saveBtn.style.borderRadius = "5px";
+
+    saveBtn.onclick = function () {
+        if (!marksData[student]) marksData[student] = {};
+
+        subjects.forEach(function (sub) {
+            let val = parseInt(inputs[sub].value);
+            if (!isNaN(val)) {
+                marksData[student][sub] = val;
+            }
+        });
+          localStorage.setItem("marksData", JSON.stringify(marksData));
+        alert("Marks saved for " + student);
+        showTotal(student);
+    };
+
+    box.appendChild(saveBtn);
+
+    let totalP = document.createElement("p");
+    totalP.id = "total_" + student;
+    totalP.style.marginTop = "10px";
+
+    box.appendChild(totalP);
+
+    showTotal(student);
+}
+function showSubjectsForStudent(student) {
+    let box = document.getElementById("subjectContainer");
+    box.innerHTML = "";
+
+    let title = document.createElement("h3");
+    title.textContent = "Enter marks for " + student;
+    box.appendChild(title);
+
+    let inputs = {};
+
+    subjects.forEach(function (sub) {
+        let row = document.createElement("div");
+        row.style.marginBottom = "5px";
+
+        let label = document.createElement("span");
+        label.textContent = sub;
+        label.style.display = "inline-block";
+        label.style.width = "150px";
+
+        let input = document.createElement("input");
+        input.type = "number";
+        input.min = 0;
+        input.max = 100;
+
+        if (marksData[student] && marksData[student][sub] !== undefined) {
+            input.value = marksData[student][sub];
+        }
+
+        inputs[sub] = input;
+
+        row.appendChild(label);
+        row.appendChild(input);
+
+        box.appendChild(row);
+    });
+     let saveBtn = document.createElement("button");
+    saveBtn.textContent = "Save Marks";
+    saveBtn.style.marginTop = "10px";
+    saveBtn.style.background = "green";
+    saveBtn.style.color = "white";
+    saveBtn.style.padding = "5px 10px";
+    saveBtn.style.borderRadius = "5px";
+
+    saveBtn.onclick = function () {
+        if (!marksData[student]) marksData[student] = {};
+
+        subjects.forEach(function (sub) {
+            let val = parseInt(inputs[sub].value);
+            if (!isNaN(val)) {
+                marksData[student][sub] = val;
+            }
+        });
+          localStorage.setItem("marksData", JSON.stringify(marksData));
+        alert("Marks saved for " + student);
+        showTotal(student);
+    };
+
+    box.appendChild(saveBtn);
+
+    let totalP = document.createElement("p");
+    totalP.id = "total_" + student;
+    totalP.style.marginTop = "10px";
+
+    box.appendChild(totalP);
+
+    showTotal(student);
+}
+function showStudentsForReport() {
+    let box = document.getElementById("reportContainer");
+    box.innerHTML = "";
+
+    for (let s of students) {
+        let card = document.createElement("div");
+        card.className = "card";
+        card.textContent = s;
+
+        card.onclick = function () {
+            showDownloadReportButton(s);
+        };
+
+        box.appendChild(card);
+    }
+}
+function showDownloadReportButton(student) {
+    let box = document.getElementById("reportResult");
+    box.innerHTML = "";
+
+    let h = document.createElement("h3");
+    h.textContent = "Report for " + student;
+    box.appendChild(h);
+
+    let btn = document.createElement("button");
+    btn.textContent = "Download Report Card";
+    btn.style.padding = "6px 12px";
+    btn.style.background = "green";
+    btn.style.color = "white";
+    btn.style.marginTop = "10px";
+    btn.style.borderRadius = "5px";
+
+    btn.onclick = function () {
+        downloadReport(student);
+    };
+
+    box.appendChild(btn);
+}
+function downloadReport(student) {
+    let text = "Report Card for " + student + "\n\n";
+
+    if (marksData[student]) {
+        let total = 0;
+
+        subjects.forEach(function (sub) {
+            let m = marksData[student][sub] || 0;
+            text += sub + ": " + m + "\n";
+            total += m;
+        });
+
+        let perc = ((total / (subjects.length * 100)) * 100).toFixed(2);
+
+        text += "\nTotal: " + total;
+        text += "\nPercentage: " + perc + "%";
+    } else {
+        text += "No marks entered.";
+    }
+
+    let file = new Blob([text], { type: "text/plain" });
+    let link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = student + "_ReportCard.txt";
+    link.click();
+}
+
+</script>
+</body>
+</html>
